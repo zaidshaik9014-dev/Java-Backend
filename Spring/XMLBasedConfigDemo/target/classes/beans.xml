@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    <!-- <bean id = "paymentService" class = "com.zaid.PaymentService">
+            <constructor-arg index="0" value="UPI"/>
+            <constructor-arg  index="1" value="3"/>
+
+    </bean> -->
+
+    <!-- <bean id = "orderServiceBean" class = "com.zaid.OrderService">
+            <constructor-arg ref="paymentService"/>
+    </bean> -->
+
+    <!-- <bean id="upiPaymentService" class="com.zaid.payment.UpiPaymentService"/>
+
+    <bean id="cardPaymentService" class="com.zaid.payment.CardPaymentService"/>
+
+    <bean id="orderService" class="com.zaid.OrderService">
+        <constructor-arg ref="cardPaymentService"/>
+    </bean> -->
+
+    <!-- <bean id = "userService" class = "com.zaid.payment.UserService">
+        <constructor-arg name = "usernames">
+            <list>
+                <value>Zaid</value>
+                <value>Sameer</value>
+                <value>Faheem</value>
+            </list>
+        </constructor-arg>
+    </bean> -->
+
+    <bean id = "userService" 
+        class = "com.zaid.payment.UserService"
+        init-method = "init"
+        destroy-method = "cleanup"
+        scope = "prototype"
+    />
+
+</beans>

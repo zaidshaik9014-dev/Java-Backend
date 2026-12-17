@@ -1,0 +1,289 @@
+LECTURE 4: DEPENDENCY INJECTION, IoC & LOOSE COUPLING
+
+1. Dependency
+
+A dependency exists when one class requires another class to perform its work.
+
+Example:
+
+OrderService → EmailService
+
+OrderService depends on EmailService.
+
+2. Tight Coupling
+
+When a class directly depends on a specific implementation, tight coupling occurs.
+
+Example:
+
+class OrderService {
+    EmailService notification = new EmailService();
+}
+
+Problems:
+
+Difficult to change implementations.
+
+Difficult to maintain.
+
+Difficult to test.
+
+Changes can affect multiple classes.
+
+3. Loose Coupling
+
+Loose coupling reduces direct dependencies between classes.
+
+Main principle:
+
+Program to interfaces, not implementations.
+
+Instead of depending directly on EmailService, use a common interface.
+
+interface NotificationService {
+    void sendNotification();
+}
+
+Implementations:
+
+class EmailService implements NotificationService {
+    public void sendNotification() {
+        System.out.println("Email Sent");
+    }
+}
+
+class SMSService implements NotificationService {
+    public void sendNotification() {
+        System.out.println("SMS Sent");
+    }
+}
+
+Now different implementations can be used through the same interface.
+
+4. Dependency Injection (DI)
+
+DI is a technique in which a class receives its dependencies from outside instead of creating them itself.
+
+Golden principle:
+
+Don't create your own dependency. Get your dependency.
+
+Constructor Injection
+
+class OrderService {
+
+    private final NotificationService notification;
+
+    public OrderService(NotificationService notification) {
+        this.notification = notification;
+    }
+}
+
+Providing the dependency:
+
+NotificationService notification = new EmailService();
+
+OrderService order = new OrderService(notification);
+
+To switch implementations:
+
+NotificationService notification = new SMSService();
+
+No changes are required inside OrderService.
+
+Types of Dependency Injection
+
+Type
+
+How dependency is provided
+
+Constructor Injection
+
+Through constructor
+
+Setter Injection
+
+Through setter method
+
+Field Injection
+
+Directly into a field
+
+Constructor Injection is preferred because:
+
+Dependencies are mandatory and explicit.
+
+Supports final fields.
+
+Makes testing easier.
+
+Dependencies are provided during object creation.
+
+Setter Injection is useful for optional dependencies or dependencies that may change.
+
+Field Injection uses @Autowired, but is generally discouraged because dependencies are less explicit and testing becomes harder.
+
+5. DI and Unit Testing
+
+DI allows us to replace real dependencies with fake implementations during testing.
+
+Example:
+
+class FakeEmailService implements NotificationService {
+
+    public void sendNotification() {
+        System.out.println("Dummy Email Sent");
+    }
+}
+
+We can inject this instead of the real email service.
+
+Benefits:
+
+No actual email needs to be sent.
+
+Dependencies can be replaced during testing.
+
+Classes can be tested independently.
+
+JUnit and Mockito are commonly used for real-world testing.
+
+6. DI and SOLID Principles
+
+SRP – Single Responsibility Principle
+
+A class should have one main responsibility.
+
+OrderService should handle orders, not notification object creation.
+
+OCP – Open/Closed Principle
+
+Software should be open for extension but closed for modification.
+
+A new implementation such as WhatsAppService can be added without modifying OrderService.
+
+DI supports these principles but does not automatically guarantee SOLID design.
+
+7. Inversion of Control (IoC)
+
+IoC is a design principle in which control of responsibilities such as object creation and dependency management is transferred to an external component or framework.
+
+Before:
+
+OrderService creates EmailService
+
+After DI:
+
+External Component
+       |
+       ↓
+Creates EmailService
+       |
+       ↓
+Injects into OrderService
+
+Control moves outside the dependent class.
+
+8. IoC vs DI
+
+IoC
+
+DI
+
+Design principle
+
+Design technique
+
+Transfers control externally
+
+Provides dependencies externally
+
+Broader concept
+
+One way to implement IoC
+
+Describes what to achieve
+
+Describes how to achieve it
+
+Remember:
+
+IoC = What we want to achieve.
+
+DI = How we achieve it.
+
+9. Spring IoC Container
+
+In plain Java, we manually:
+
+Create objects.
+
+Manage objects.
+
+Connect objects.
+
+Provide dependencies.
+
+Spring IoC Container handles these responsibilities.
+
+Main responsibilities:
+
+Object creation.
+
+Dependency management.
+
+Dependency injection.
+
+Object wiring.
+
+Lifecycle management, including initialization and destruction.
+
+10. Spring Bean
+
+A Spring Bean is an object instantiated, assembled and managed by the Spring IoC Container.
+
+Important:
+
+Every Bean is a Java object.
+
+Not every Java object is a Bean.
+
+Only objects managed by Spring are Spring Beans.
+
+Spring manages their dependencies and lifecycle.
+
+11. Complete Concept Flow
+
+Tight Coupling
+      ↓
+Difficult Maintenance
+      ↓
+Abstraction Using Interfaces
+      ↓
+Loose Coupling
+      ↓
+Dependency Injection
+      ↓
+Inversion of Control
+      ↓
+Spring IoC Container
+      ↓
+Spring Beans
+
+Interview Quick Questions
+
+What is DI? Providing dependencies from outside a class.
+
+What is IoC? Transferring control to an external component.
+
+IoC vs DI? IoC is a principle; DI is a technique.
+
+What is tight coupling? Direct dependency on a specific implementation.
+
+What is loose coupling? Reducing direct dependencies.
+
+Which DI is preferred? Constructor Injection.
+
+Can DI exist without Spring? Yes, using plain Java.
+
+What is a Spring Bean? An object managed by Spring.

@@ -1,0 +1,523 @@
+LECTURE 6: CIRCULAR DEPENDENCY, BEAN SCOPES & INITIALIZATION
+
+1. Circular Dependency
+
+Occurs when two or more classes depend on each other.
+
+Example:
+
+OrderService → PaymentService
+PaymentService → OrderService
+
+Spring cannot complete bean creation when each constructor requires the other.
+
+Possible exception:
+
+BeanCurrentlyInCreationException
+
+2. Constructor Injection and Circular Dependency
+
+@Component
+class OrderService {
+
+    public OrderService(PaymentService paymentService) {
+    }
+}
+
+@Component
+class PaymentService {
+
+    public PaymentService(OrderService orderService) {
+    }
+}
+
+Creation flow:
+
+OrderService needs PaymentService
+           ↓
+PaymentService needs OrderService
+           ↓
+Circular Dependency
+
+In plain Java, recursive object creation can cause:
+
+StackOverflowError
+
+Important: Circular dependency is a design problem, not specifically a Spring problem.
+
+3. Field/Setter Injection and Circular Dependency
+
+Field injection:
+
+@Autowired
+private PaymentService paymentService;
+
+With field/setter injection:
+
+Object Creation
+      ↓
+Dependency Injection Later
+
+Spring can sometimes:
+
+Create partially initialized objects.
+
+Store references.
+
+Inject dependencies afterward.
+
+Spring uses the Java Reflection API to access private fields during injection.
+
+Note: Field injection does not guarantee that every circular dependency can be resolved.
+
+4. Why Avoid Circular Dependencies?
+
+Creates tight coupling.
+
+Makes classes harder to maintain.
+
+Can indicate violation of SRP.
+
+Mixes responsibilities between classes.
+
+Better design:
+
+OrderService → PaymentService
+
+OrderService handles order logic and calls PaymentService for payment operations.
+
+Avoid unnecessary two-way dependencies.
+
+5. Spring Boot Circular Reference Property
+
+spring.main.allow-circular-references=true
+
+In newer Spring Boot versions, the default is:
+
+spring.main.allow-circular-references=false
+
+Spring Boot discourages circular dependencies by default.
+
+6. Bean Scopes
+
+Bean scope defines how Spring creates and manages bean instances.
+
+Singleton
+
+Default scope.
+
+@Component
+@Scope("singleton")
+class OrderService {
+}
+
+Or simply:
+
+@Component
+class OrderService {
+}
+
+Behavior:
+
+One instance per bean definition per IoC Container.
+
+Repeated getBean() calls return the same instance.
+
+OrderService order1 = context.getBean(OrderService.class);
+OrderService order2 = context.getBean(OrderService.class);
+
+System.out.println(order1 == order2);
+
+Output:
+
+true
+
+Prototype
+
+@Component
+@Scope("prototype")
+class OrderService {
+}
+
+Behavior:
+
+New instance every time the bean is requested from the container.
+
+getBean() → Object 1
+getBean() → Object 2
+getBean() → Object 3
+
+7. Singleton vs Prototype
+
+Singleton
+
+Prototype
+
+Default scope
+
+Must be specified
+
+One instance per bean definition
+
+New instance per request
+
+Reuses the same instance
+
+Creates a new instance
+
+8. Spring Singleton vs Java Singleton
+
+Java Singleton Pattern:
+
+Aims to ensure only one instance of a class exists within the JVM.
+
+Spring Singleton:
+
+One instance per bean definition per IoC Container.
+
+Important example:
+
+@Bean
+OrderService getOrder() {
+    return new OrderService();
+}
+
+@Bean
+OrderService getOrder2() {
+    return new OrderService();
+}
+
+These are two different bean definitions, so Spring creates two different singleton bean instances.
+
+Interview answer: Spring Singleton is not the same as Java Singleton Pattern.
+
+9. Choosing Bean Scope
+
+Singleton:
+
+Generally suitable for stateless service classes.
+
+Examples: OrderService, PaymentService, manager classes.
+
+Shared business logic.
+
+Prototype:
+
+Useful when independent object instances are required.
+
+Can be suitable for stateful objects that maintain separate data.
+
+Other scopes:
+
+Scope
+
+Meaning
+
+Request
+
+One bean per HTTP request
+
+Session
+
+One bean per user session
+
+Application
+
+One bean per web application
+
+10. Eager and Lazy Initialization
+
+Eager Initialization:
+
+Bean is created during application startup.
+
+Default for singleton beans.
+
+Lazy Initialization:
+
+Bean creation is delayed until it is required.
+
+Example:
+
+@Lazy
+@Component
+class OrderService {
+}
+
+The bean is created when requested through getBean() or when dependency resolution requires it.
+
+11. Scope vs Initialization
+
+Scope
+
+Default Initialization
+
+Singleton
+
+Eager
+
+Prototype
+
+Lazy
+
+Singleton can be made lazy using @Lazy.
+
+Prototype is normally created on demand because each request requires a new instance.
+
+12. @Lazy on a Dependency
+
+@Autowired
+@Lazy
+private PaymentService paymentService;
+
+Spring injects a proxy instead of immediately requiring the actual bean.
+
+The real dependency is obtained when it is first used through the proxy.
+
+13. Proxy Concept
+
+A proxy is an intermediary or placeholder object that represents the actual target object.
+
+Purpose:
+
+Delays access to the actual object.
+
+Forwards method calls to the target.
+
+Helps implement lazy initialization.
+
+OrderService
+      ↓
+Proxy Object
+      ↓
+Actual PaymentService
+
+14. @Lazy to Resolve Circular Dependency
+
+Constructor example:
+
+public OrderService(@Lazy PaymentService paymentService) {
+    this.paymentService = paymentService;
+}
+
+Spring can inject a proxy first instead of immediately creating the actual dependency.
+
+This can break certain constructor circular dependency situations.
+
+Remember: @Lazy is a workaround, not a replacement for good design.
+
+15. Fail Fast Principle
+
+Spring generally prefers eager initialization because it helps detect errors during startup.
+
+Eager:
+
+Application Starts
+       ↓
+Beans Created
+       ↓
+Configuration Error Detected
+       ↓
+Startup Fails
+
+Lazy:
+
+Application Starts
+       ↓
+Bean Not Created
+       ↓
+Production Request Arrives
+       ↓
+Bean Creation Triggered
+       ↓
+Error Appears
+
+Fail Fast: Detect problems as early as possible.
+
+16. Global Lazy Initialization
+
+Enable lazy initialization for almost all beans:
+
+spring.main.lazy-initialization=true
+
+Default:
+
+spring.main.lazy-initialization=false
+
+To exclude a particular bean from lazy initialization:
+
+@Lazy(false)
+@Component
+class OrderService {
+}
+
+Interview Quick Questions
+
+What is circular dependency? Two or more classes depend on each other.
+
+Which exception can occur? BeanCurrentlyInCreationException.
+
+What can happen in plain Java? StackOverflowError.
+
+How can field injection sometimes resolve it? Object creation and dependency injection happen separately.
+
+How does Spring access private fields? Java Reflection API.
+
+Why avoid circular dependency? Tight coupling and poor class design.
+
+What is the default Spring scope? Singleton.
+
+What is Prototype scope? New instance for every request.
+
+Spring Singleton vs Java Singleton? One per bean definition vs one per class in the JVM.
+
+What is eager initialization? Bean creation during startup.
+
+What is lazy initialization? Bean creation when needed.
+
+What is a proxy? An intermediary object representing the target.
+
+How can @Lazy help circular dependency? By injecting a proxy first.
+
+Why does Spring prefer eager initialization? Fail Fast.
+
+How do you enable global lazy initialization? spring.main.lazy-initialization=true.
+
+FINAL COMPARISON SHEET
+
+Important Concepts Across Lectures
+
+Concept
+
+Meaning
+
+Dependency
+
+Object required by another object
+
+Tight Coupling
+
+Direct dependency on a specific implementation
+
+Loose Coupling
+
+Reduced direct dependency
+
+Interface
+
+Defines a common contract
+
+DI
+
+Providing dependencies externally
+
+IoC
+
+Transferring control to an external component
+
+IoC Container
+
+Creates and manages Spring Beans
+
+Bean
+
+Object managed by Spring
+
+Component Scanning
+
+Finding annotated Spring components
+
+@Component
+
+Registers a class as a component
+
+@Autowired
+
+Automatic dependency injection
+
+@Configuration
+
+Marks a configuration class
+
+@Bean
+
+Registers an object returned by a method
+
+@Qualifier
+
+Helps select a specific bean
+
+@Primary
+
+Marks a preferred bean
+
+Circular Dependency
+
+Classes depend on each other
+
+Singleton
+
+One instance per bean definition
+
+Prototype
+
+New instance per request
+
+Eager
+
+Create during startup
+
+Lazy
+
+Create when required
+
+Proxy
+
+Intermediary representing a target object
+
+Fail Fast
+
+Detect errors early
+
+Important Annotations
+
+@Component
+@Autowired
+@Configuration
+@Bean
+@Scope("singleton")
+@Scope("prototype")
+@Lazy
+@Lazy(false)
+@PostConstruct
+@PreDestroy
+@Qualifier
+@Primary
+
+Important Exceptions
+
+BeanCurrentlyInCreationException
+
+Can occur when Spring encounters an unresolvable circular dependency.
+
+NoUniqueBeanDefinitionException
+
+Can occur when multiple beans match a dependency and Spring cannot determine which one to inject.
+
+StackOverflowError
+
+Can occur in plain Java due to recursive object creation.
+
+Important Spring Boot Properties
+
+spring.main.allow-circular-references=true
+
+spring.main.lazy-initialization=true
+
+Three Golden Rules
+
+Program to interfaces, not implementations.
+
+Don't create your own dependency. Get your dependency.
+
+Avoid circular dependencies by improving the design, not just by applying workarounds.

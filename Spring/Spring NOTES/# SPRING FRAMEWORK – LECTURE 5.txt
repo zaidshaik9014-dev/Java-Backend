@@ -1,0 +1,1123 @@
+# SPRING FRAMEWORK – LECTURE 5
+## Spring IoC Container, Beans, @Component, @Autowired and @Bean
+
+---
+
+# 1. PROBLEM BEFORE SPRING
+
+Before Spring, Java developers had to create and manage objects manually using the `new` keyword.
+
+Consider the following example:
+
+```java
+public class UserService {
+
+    private EmailService emailService = new EmailService();
+
+}
+```
+
+Here:
+
+1. UserService creates its own dependency.
+2. It knows exactly which implementation to use.
+3. Both classes become tightly coupled.
+4. Changing dependencies requires modifying the code.
+
+For example, if we want to replace EmailService with SmsService:
+
+```java
+SmsService smsService = new SmsService();
+```
+
+We must modify the UserService class itself.
+
+### Problems with the Traditional Approach
+
+1. Tight coupling.
+2. Difficult testing.
+3. Difficult maintenance.
+4. Difficult scalability.
+
+This is the main reason Dependency Injection (DI) and Inversion of Control (IoC) are used.
+
+---
+
+# 2. WHAT IS IoC (INVERSION OF CONTROL)?
+
+IoC stands for Inversion of Control.
+
+It is a principle in which the responsibility for creating and managing objects is transferred from the developer's classes to an external container.
+
+### Without Spring:
+
+- Developer creates objects.
+- Developer injects dependencies.
+- Developer manages object lifecycle.
+
+### With Spring:
+
+- Spring creates objects.
+- Spring injects dependencies.
+- Spring manages object lifecycle.
+
+The control has been inverted.
+
+Instead of manually writing:
+
+```java
+new EmailService();
+```
+
+Spring manages object creation through its IoC Container.
+
+Conceptually:
+
+```java
+EmailService emailService = SpringContainer.getBean();
+```
+
+Note: This is only a conceptual representation, not actual Spring syntax.
+
+### Definition
+
+Inversion of Control (IoC) is a design principle in which the control of object creation and management is transferred from individual classes to an external container.
+
+Remember:
+
+IoC = Spring takes control of object creation and management.
+
+---
+
+# 3. WHAT IS THE IoC CONTAINER?
+
+The IoC Container is the heart of the Spring Framework.
+
+It is responsible for creating, managing and connecting objects in a Spring application.
+
+### Main Responsibilities
+
+**1. Creating Objects**
+
+The container creates objects such as:
+
+- UserService
+- EmailService
+- StudentService
+- StudentRepository
+
+**2. Managing Objects**
+
+It stores and manages the objects inside the container.
+
+**3. Injecting Dependencies**
+
+Spring automatically connects objects when one object requires another.
+
+Example:
+
+```text
+UserService
+     |
+     v
+EmailService
+```
+
+Here, UserService requires EmailService.
+
+Spring connects them automatically through Dependency Injection.
+
+**4. Managing Object Lifecycle**
+
+Spring manages different stages of an object's lifecycle:
+
+- Creation
+- Initialization
+- Destruction
+
+### Remember
+
+IoC Container = Creates + Stores + Connects + Manages Objects.
+
+---
+
+# 4. WHAT IS DEPENDENCY INJECTION (DI)?
+
+Dependency Injection is the technique through which Spring supplies the required dependencies to a class.
+
+Consider:
+
+```java
+class Car {
+
+    Engine engine;
+
+}
+```
+
+Here:
+
+- Car depends on Engine.
+- Engine is the dependency.
+
+### Without Dependency Injection
+
+```java
+class Car {
+
+    Engine engine = new Engine();
+
+}
+```
+
+The Car class creates its own Engine object.
+
+This creates tight coupling.
+
+### With Dependency Injection
+
+```java
+class Car {
+
+    Engine engine;
+
+    Car(Engine engine) {
+        this.engine = engine;
+    }
+
+}
+```
+
+Here, the Engine object is provided from outside.
+
+The Car class does not create its own dependency.
+
+In Spring, the IoC Container is responsible for providing that dependency.
+
+### Remember
+
+DI = Providing required dependencies from outside instead of creating them internally.
+
+---
+
+# 5. IoC VS DEPENDENCY INJECTION
+
+Many beginners confuse these two concepts.
+
+### IoC (Inversion of Control)
+
+- It is a design principle.
+- Control of object creation and management is transferred to Spring.
+
+### DI (Dependency Injection)
+
+- It is a technique used to implement IoC.
+- Spring supplies the required dependencies to objects.
+
+### Simple Interview Answer
+
+IoC is the concept, whereas Dependency Injection is the technique used to achieve IoC.
+
+Remember:
+
+- IoC = What should happen?
+- DI = How can we achieve it?
+
+---
+
+# 6. WHAT IS A SPRING BEAN?
+
+One of the most frequently asked Spring interview questions.
+
+### Definition
+
+A Bean is an object that is created and managed by the Spring IoC Container.
+
+Consider:
+
+```java
+StudentService service = new StudentService();
+```
+
+This is a normal Java object created manually.
+
+But when Spring creates and manages the StudentService object, it becomes a Spring Bean.
+
+### Important Points
+
+1. Every Bean is an object.
+2. Not every object is a Bean.
+3. Only objects managed by the Spring IoC Container are Spring Beans.
+4. Spring manages the lifecycle and dependencies of its Beans.
+
+### Example
+
+```java
+Student s = new Student();
+```
+
+If this object is created manually inside your code and is not registered with Spring, it is NOT a Spring Bean.
+
+Remember:
+
+Bean = Object managed by the Spring IoC Container.
+
+---
+
+# 7. HOW DOES SPRING FIND BEANS?
+
+Spring uses a process called:
+
+## Component Scanning
+
+Component Scanning is the process through which Spring searches application packages for classes marked with specific Spring annotations.
+
+At application startup, Spring Boot uses:
+
+```java
+@SpringBootApplication
+```
+
+This annotation internally includes:
+
+```java
+@ComponentScan
+```
+
+Spring scans the relevant packages and searches for annotations such as:
+
+```java
+@Component
+@Service
+@Repository
+@Controller
+@RestController
+```
+
+Classes registered through these annotations become Spring Beans.
+
+### Remember
+
+Component Scanning = Spring searches for annotated classes and registers them as Beans.
+
+---
+
+# 8. @Component ANNOTATION
+
+The @Component annotation tells Spring that a particular class should be detected during component scanning and managed as a Spring Bean.
+
+### Example
+
+```java
+@Component
+public class EmailService {
+
+}
+```
+
+Meaning:
+
+Spring, please detect this class and create and manage its object.
+
+### What Happens Internally?
+
+1. Spring scans the application packages.
+2. It finds the @Component annotation.
+3. Spring creates an EmailService object.
+4. It registers the object inside the IoC Container.
+5. EmailService becomes a Spring Bean.
+
+Conceptually, Spring creates an object similar to:
+
+```java
+new EmailService();
+```
+
+But Spring manages the resulting object.
+
+Later, other classes can request this Bean as a dependency.
+
+### Remember
+
+@Component = Marks a class for automatic Bean registration through component scanning.
+
+---
+
+# 9. UNDERSTANDING CONTAINER STORAGE
+
+The IoC Container maintains references to the Beans it manages.
+
+Conceptually, imagine the container like this:
+
+```text
+          IoC CONTAINER
+    -------------------------
+       EmailService Bean
+
+       UserService Bean
+
+       StudentService Bean
+
+       TeacherService Bean
+    -------------------------
+```
+
+All these objects are managed by Spring.
+
+When another class needs a particular Bean, Spring can provide the managed object.
+
+For example:
+
+```java
+getBean()
+```
+
+This method is used to retrieve a Bean from the Spring container.
+
+Remember:
+
+The container stores and manages Bean references so they can be used wherever required.
+
+---
+
+# 10. AUTOWIRING CONCEPT
+
+Suppose we have two classes:
+
+```java
+@Component
+class EmailService {
+
+}
+```
+
+And:
+
+```java
+@Component
+class UserService {
+
+}
+```
+
+Now suppose UserService requires EmailService.
+
+Spring can automatically identify the required dependency and connect the two objects.
+
+This process is called:
+
+## Autowiring
+
+### Definition
+
+Autowiring is the process through which Spring automatically resolves and injects the required dependencies into a Bean.
+
+Example:
+
+```text
+IoC Container
+
+EmailService Bean
+       |
+       |
+       v
+UserService Bean
+```
+
+Spring connects UserService with EmailService.
+
+Remember:
+
+Autowiring = Automatic dependency resolution and connection by Spring.
+
+---
+
+# 11. @Autowired ANNOTATION
+
+The @Autowired annotation is used to tell Spring where a dependency needs to be injected.
+
+### Example
+
+```java
+@Autowired
+private EmailService emailService;
+```
+
+When Spring encounters @Autowired, it checks whether an appropriate EmailService Bean is available.
+
+If the Bean exists and can be resolved, Spring injects it.
+
+### How It Works
+
+1. Spring detects @Autowired.
+2. It checks the IoC Container for a suitable EmailService Bean.
+3. If a matching Bean is available, Spring injects it.
+4. The class can now use that dependency.
+
+### Remember
+
+@Autowired = Tells Spring to inject the required dependency automatically.
+
+---
+
+# 12. FIELD INJECTION
+
+Field Injection is a type of Dependency Injection in which Spring directly injects a dependency into a class field.
+
+### Example
+
+```java
+@Component
+class UserService {
+
+    @Autowired
+    private EmailService emailService;
+
+}
+```
+
+### What Happens?
+
+1. Spring creates the EmailService Bean.
+2. Spring creates the UserService Bean.
+3. Spring injects EmailService into the emailService field of UserService.
+
+This happens automatically.
+
+### Important Point
+
+Field Injection works, but it is generally not considered the best practice.
+
+Constructor Injection is preferred in modern Spring applications.
+
+---
+
+# 13. CONSTRUCTOR INJECTION
+
+Constructor Injection is the preferred approach for Dependency Injection.
+
+In this approach, dependencies are provided through the class constructor.
+
+### Example
+
+```java
+@Component
+class UserService {
+
+    private EmailService emailService;
+
+    @Autowired
+    public UserService(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
+}
+```
+
+### How Spring Works Here
+
+1. Spring creates the EmailService Bean.
+2. Spring identifies that UserService requires EmailService.
+3. Spring passes EmailService to the UserService constructor.
+4. UserService is created with its required dependency.
+
+Conceptually:
+
+```text
+Create EmailService
+        |
+        v
+Pass EmailService
+to constructor
+        |
+        v
+Create UserService
+```
+
+### Why Is Constructor Injection Preferred?
+
+**1. Dependency Is Mandatory**
+
+The object cannot be created without receiving its required dependency.
+
+**2. Easier Testing**
+
+We can easily pass a mock dependency while testing.
+
+Example:
+
+```java
+new UserService(mockEmailService);
+```
+
+**3. Immutable Dependencies**
+
+We can use the final keyword to prevent reassignment of dependencies.
+
+Example:
+
+```java
+private final EmailService emailService;
+```
+
+**4. Recommended Approach**
+
+Modern Spring applications generally prefer Constructor Injection.
+
+### Remember
+
+Constructor Injection = Dependencies are supplied through the constructor.
+
+---
+
+# 14. SPRING 4.3 IMPROVEMENT
+
+This is an important interview point.
+
+Before Spring 4.3, developers commonly used @Autowired on constructors to indicate dependency injection.
+
+However, Spring 4.3 introduced an improvement.
+
+If a class contains only ONE constructor, there is no need to write @Autowired.
+
+### Example
+
+```java
+@Component
+public class UserService {
+
+    private final EmailService emailService;
+
+    public UserService(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
+}
+```
+
+Notice that we have not used:
+
+```java
+@Autowired
+```
+
+Spring automatically understands that the constructor should be used for dependency injection.
+
+### Important Point
+
+In modern Spring applications, when a class has only one constructor, @Autowired is optional.
+
+---
+
+# 15. WHAT IF MULTIPLE BEANS EXIST?
+
+Suppose we have three notification implementations:
+
+```java
+EmailService
+SmsService
+WhatsAppService
+```
+
+All three implement:
+
+```java
+NotificationService
+```
+
+Now consider:
+
+```java
+@Autowired
+NotificationService notificationService;
+```
+
+### What Is the Problem?
+
+Spring finds multiple Beans that match the NotificationService type.
+
+It becomes confused about which implementation should be injected.
+
+This can cause an exception called:
+
+```text
+NoUniqueBeanDefinitionException
+```
+
+### How Can We Solve This?
+
+Spring provides two important annotations:
+
+1. @Qualifier
+2. @Primary
+
+These annotations help Spring identify which Bean should be injected.
+
+They are generally covered in more detail in later lectures.
+
+Remember:
+
+Multiple matching Beans can create ambiguity during dependency injection.
+
+---
+
+# 16. BEAN CREATION USING @Bean
+
+So far, we have learned about @Component.
+
+Spring also provides another annotation:
+
+```java
+@Bean
+```
+
+It is used to explicitly declare a Bean through a method.
+
+This is especially useful when we need more control over object creation.
+
+---
+
+# 17. WHY DO WE NEED @Bean?
+
+The @Bean annotation is particularly useful when working with third-party classes.
+
+### Example
+
+Imagine a class:
+
+```java
+public class RazorpayClient {
+
+}
+```
+
+Suppose this class comes from an external library.
+
+We cannot directly modify its source code.
+
+Therefore, we cannot add:
+
+```java
+@Component
+```
+
+inside that external library class.
+
+So, how do we register its object as a Spring Bean?
+
+We use:
+
+```java
+@Bean
+```
+
+This allows us to create and register the object through our own configuration class.
+
+Remember:
+
+@Bean = Used when we want to explicitly create and register an object as a Spring Bean.
+
+---
+
+# 18. @Configuration ANNOTATION
+
+The @Configuration annotation is used to mark a class as a configuration class.
+
+### Example
+
+```java
+@Configuration
+public class AppConfig {
+
+}
+```
+
+### Explanation
+
+- AppConfig is a configuration class.
+- Spring detects this configuration class.
+- It contains configuration methods that can define Beans.
+
+It is commonly used along with the @Bean annotation.
+
+---
+
+# 19. CREATING A BEAN MANUALLY USING @Bean
+
+Let's understand how to create a Bean using @Bean.
+
+### Example
+
+```java
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public EmailService emailService() {
+
+        return new EmailService();
+
+    }
+
+}
+```
+
+### Explanation
+
+1. @Configuration marks AppConfig as a configuration class.
+2. @Bean tells Spring that the returned object should be registered as a Bean.
+3. The emailService() method creates an EmailService object.
+4. The method returns that object.
+5. Spring registers the returned object inside the IoC Container.
+
+Now, EmailService becomes a Spring Bean.
+
+### Important Point
+
+The method name is generally used as the Bean name by default.
+
+In this example:
+
+Bean name = emailService
+
+Bean type = EmailService
+
+---
+
+# 20. HOW @Bean WORKS
+
+The process takes place during Spring application startup.
+
+### Step-by-Step Flow
+
+```text
+Spring Application Starts
+          |
+          v
+Find @Configuration Class
+          |
+          v
+Find @Bean Methods
+          |
+          v
+Execute Bean Methods
+          |
+          v
+Receive Returned Objects
+          |
+          v
+Register Objects in Container
+          |
+          v
+Objects Become Spring Beans
+```
+
+The returned objects are managed by Spring just like Beans registered through component scanning.
+
+---
+
+# 21. DIFFERENCE BETWEEN @Component AND @Bean
+
+Both annotations are used to register objects as Spring Beans, but their approaches are different.
+
+### A. @Component
+
+Example:
+
+```java
+@Component
+class EmailService {
+
+}
+```
+
+Features:
+
+1. Class-level annotation.
+2. Detected automatically through component scanning.
+3. Requires less configuration.
+4. Commonly used for classes whose source code we control.
+
+### B. @Bean
+
+Example:
+
+```java
+@Bean
+public EmailService emailService() {
+
+    return new EmailService();
+
+}
+```
+
+Features:
+
+1. Method-level annotation.
+2. Requires explicit configuration.
+3. Gives more control over object creation.
+4. Useful for third-party library classes.
+5. Useful when object creation requires customization.
+
+### Interview Answer
+
+Use @Component when you want Spring to discover and register a class through component scanning.
+
+Use @Bean when you want to explicitly configure and register an object through a method, especially when working with third-party classes or customized object creation.
+
+### Quick Comparison
+
+@Component:
+- Applied to classes.
+- Automatic component scanning.
+- Suitable for your own application classes.
+
+@Bean:
+- Applied to methods.
+- Explicit Bean registration.
+- Suitable for third-party objects and customized object creation.
+
+---
+
+# 22. BEAN LIFECYCLE
+
+Spring manages the complete lifecycle of its Beans.
+
+The lecture provides an overview of the following stages.
+
+### 1. Bean Creation
+
+Spring creates the object.
+
+Conceptually:
+
+```java
+new Object();
+```
+
+### 2. Dependency Injection
+
+Spring injects the required dependencies into the Bean.
+
+### 3. Initialization
+
+Spring performs the required initialization operations.
+
+### 4. Ready to Use
+
+The Bean becomes available for use in the application.
+
+### 5. Destruction
+
+When the application shuts down, Spring performs the required cleanup operations for Beans with applicable destruction callbacks.
+
+### Important Annotations
+
+Two annotations are commonly used for lifecycle operations:
+
+```java
+@PostConstruct
+```
+
+Used to execute a method after the Bean has been initialized.
+
+```java
+@PreDestroy
+```
+
+Used to execute a method before the Bean is destroyed.
+
+These annotations are generally explained in more detail in later Spring lectures.
+
+### Remember
+
+Bean Lifecycle = Creation → Dependency Injection → Initialization → Ready to Use → Destruction.
+
+---
+
+# 23. REAL FLOW OF SPRING BOOT APPLICATION STARTUP
+
+Let's understand what happens when a Spring Boot application starts.
+
+The process begins with:
+
+```java
+@SpringBootApplication
+```
+
+### Step-by-Step Process
+
+**Step 1: Application Starts**
+
+Spring Boot starts the application.
+
+**Step 2: Component Scanning Begins**
+
+Spring scans the relevant packages.
+
+**Step 3: Spring Finds Annotated Classes**
+
+It searches for annotations such as:
+
+```java
+@Component
+@Service
+@Repository
+@Controller
+@RestController
+```
+
+It also processes configuration classes and their @Bean methods.
+
+**Step 4: Creates Beans**
+
+Spring creates the required objects.
+
+**Step 5: Stores Beans**
+
+The objects are registered inside the IoC Container.
+
+**Step 6: Resolves Dependencies**
+
+Spring identifies which Beans depend on other Beans.
+
+**Step 7: Injects Dependencies**
+
+Spring connects the required objects through Dependency Injection.
+
+**Step 8: Application Becomes Ready**
+
+The application is ready to handle requests and perform its operations.
+
+### Complete Flow
+
+```text
+@SpringBootApplication
+          |
+          v
+Component Scanning Begins
+          |
+          v
+Find Annotated Classes
+          |
+          v
+@Component
+@Service
+@Repository
+@Controller
+@RestController
+@Bean
+          |
+          v
+Create Beans
+          |
+          v
+Store Beans in IoC Container
+          |
+          v
+Resolve Dependencies
+          |
+          v
+Inject Dependencies
+          |
+          v
+Application Becomes Ready
+```
+
+---
+
+# 24. FINAL BIG PICTURE
+
+Think of the Spring IoC Container as a SMART FACTORY + WAREHOUSE.
+
+Imagine that Spring is running a factory.
+
+It performs four major operations:
+
+1. Creates Beans.
+2. Stores Beans.
+3. Connects Beans.
+4. Manages their lifecycle.
+
+### Conceptual Representation
+
+```text
+             SPRING CONTAINER
+                    |
+          ----------------------
+          |         |          |
+          v         v          v
+        Creates   Stores    Connects
+         Beans     Beans      Beans
+          |         |          |
+          ----------------------
+                    |
+                    v
+             Manages Lifecycle
+```
+
+### CORE CONCEPTS TO REMEMBER
+
+1. IoC = Control of object creation and management is transferred to Spring.
+2. DI = Spring injects the required dependencies.
+3. IoC Container = Creates and manages Beans.
+4. Bean = An object managed by Spring.
+5. Component Scanning = Spring searches for annotated classes.
+6. @Component = Registers a class as a Bean through component scanning.
+7. @Autowired = Requests automatic dependency injection.
+8. Constructor Injection = Preferred approach for dependency injection.
+9. @Configuration = Marks a configuration class.
+10. @Bean = Explicitly registers an object as a Spring Bean.
+11. @Component vs @Bean = Automatic component scanning vs explicit Bean configuration.
+
+---
+
+# 25. IMPORTANT INTERVIEW AND REVISION QUESTIONS
+
+Try answering these without looking at your notes.
+
+1. What is the problem with creating objects manually in traditional Java applications?
+2. What is Inversion of Control?
+3. What is the Spring IoC Container?
+4. What are the responsibilities of the IoC Container?
+5. What is Dependency Injection?
+6. What is the difference between IoC and DI?
+7. What is a Spring Bean?
+8. Is every Java object a Spring Bean? Explain.
+9. What is Component Scanning?
+10. What is the purpose of @SpringBootApplication?
+11. What is the @Component annotation?
+12. What happens internally when Spring finds @Component?
+13. How does Spring store and manage Beans?
+14. What is Autowiring?
+15. What is the purpose of @Autowired?
+16. What is Field Injection?
+17. What is Constructor Injection?
+18. Why is Constructor Injection preferred?
+19. What improvement was introduced in Spring 4.3 regarding @Autowired?
+20. What happens when multiple Beans of the same type are available?
+21. What is NoUniqueBeanDefinitionException?
+22. What are @Qualifier and @Primary used for?
+23. What is the purpose of @Bean?
+24. Why do we need @Bean for third-party classes?
+25. What is the @Configuration annotation?
+26. How do we create a Bean manually using @Bean?
+27. What is the difference between @Component and @Bean?
+28. What are the different stages of the Bean Lifecycle?
+29. What are @PostConstruct and @PreDestroy?
+30. Explain the complete process of Spring Boot application startup.
+
+---
+
+# 26. FINAL TAKEAWAY
+
+The most important thing to understand is that Spring takes responsibility for managing objects that developers previously had to create and connect manually.
+
+- @Component helps Spring discover application classes.
+- @Autowired helps inject dependencies.
+- Constructor Injection provides dependencies through constructors.
+- @Configuration defines configuration classes.
+- @Bean allows explicit object creation and registration.
+- The IoC Container manages all registered Beans and their dependencies.
+
+These concepts form the foundation for understanding the internal working of Spring Boot, including Controllers, Services, Repositories, Spring Security and Spring Data JPA.

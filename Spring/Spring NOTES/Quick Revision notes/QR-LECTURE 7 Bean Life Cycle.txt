@@ -1,0 +1,134 @@
+# SPRING FRAMEWORK – LECTURE 7
+## QUICK REVISION NOTES: BEAN LIFECYCLE, SCOPES & INITIALIZATION
+
+### 1. Bean Lifecycle
+
+Bean Lifecycle = Complete process of creating, initializing, using, and destroying a Spring Bean.
+
+```text
+Instantiation
+     |
+Dependency Injection
+     |
+@PostConstruct
+     |
+Bean Ready
+     |
+Application Running
+     |
+@PreDestroy
+     |
+Destruction
+```
+
+### 2. Spring Bean
+
+- An object managed by the Spring IoC Container.
+- Spring controls its creation, dependency injection, and lifecycle.
+
+### 3. Instantiation
+
+- Instantiation means object creation.
+- Spring creates the bean based on its configuration and scope.
+
+### 4. Dependency Injection
+
+- Spring resolves required dependencies.
+- Dependencies are injected after object creation.
+- Happens before initialization.
+
+### 5. @PostConstruct
+
+- Executes after dependency injection.
+- Runs once per bean instance.
+- Used for initialization logic.
+- Examples: Cache loading, validation, startup configuration.
+
+### 6. Singleton Scope
+
+```java
+@Scope("singleton")
+```
+
+- Default Spring scope.
+- One instance per bean definition per IoC Container.
+- Shared among consumers.
+- Eagerly initialized by default.
+- Spring manages destruction callbacks.
+
+### 7. Prototype Scope
+
+```java
+@Scope("prototype")
+```
+
+- Creates a new instance whenever the container resolves the bean.
+- Instances are independent.
+- Lazy by default.
+- Spring does not manage destruction callbacks automatically.
+
+### 8. Singleton vs Prototype
+
+| Singleton | Prototype |
+|---|---|
+| One shared instance | Multiple instances |
+| Default scope | Explicit scope |
+| Eager by default | Lazy by default |
+| Destruction callbacks managed by Spring | Cleanup responsibility may fall to developer |
+
+### 9. Eager Initialization
+
+- Default for singleton beans.
+- Beans created during container startup.
+- Detects initialization problems early.
+- Can increase startup time and memory usage.
+
+### 10. Lazy Initialization
+
+```java
+@Lazy
+```
+
+- Delays bean creation until required.
+- Can improve startup time.
+- Useful for expensive or rarely used beans.
+
+### 11. @PreDestroy
+
+- Executes before managed bean destruction.
+- Used for cleanup.
+- Examples: Closing files, stopping threads, releasing resources.
+
+### 12. Important Annotations
+
+| Annotation | Purpose |
+|---|---|
+| `@Component` | Registers a class as a Spring Bean |
+| `@Autowired` | Injects dependencies |
+| `@Scope` | Defines bean scope |
+| `@PostConstruct` | Executes initialization logic |
+| `@PreDestroy` | Executes cleanup logic |
+| `@Lazy` | Enables lazy initialization |
+
+### 13. Important Interview Questions
+
+1. What is a Spring Bean?
+2. What is the Bean Lifecycle?
+3. What is bean instantiation?
+4. When does dependency injection happen?
+5. What is the purpose of @PostConstruct?
+6. What is the purpose of @PreDestroy?
+7. What is the default bean scope?
+8. What is the difference between Singleton and Prototype?
+9. What is the difference between Lazy and Eager initialization?
+10. Why doesn't Spring automatically manage destruction callbacks for Prototype beans?
+
+### 14. Five Things to Remember
+
+1. Bean: Object managed by Spring IoC Container.
+2. Instantiation: Object creation.
+3. @PostConstruct: Initialization after dependency injection.
+4. @PreDestroy: Cleanup before managed bean destruction.
+5. Singleton: One shared instance per bean definition; Prototype: Multiple independent instances.
+
+**LECTURE 7 COMPLETED.**
