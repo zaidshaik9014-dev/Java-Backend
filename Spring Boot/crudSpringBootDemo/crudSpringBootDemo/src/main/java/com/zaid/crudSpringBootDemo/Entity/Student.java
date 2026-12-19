@@ -1,12 +1,15 @@
 package com.zaid.crudSpringBootDemo.Entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
 public class Student {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
@@ -14,6 +17,7 @@ public class Student {
     private String email;
     private int rollNo;
     private String sub;
+    private boolean deleted;
 
     public Long getId() {
         return id;
@@ -61,5 +65,13 @@ public class Student {
 
     public void setSub(String sub) {
         this.sub = sub;
+    }
+
+    public boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
     }
 }

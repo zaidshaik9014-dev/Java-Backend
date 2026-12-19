@@ -29,12 +29,14 @@ public class StudentService {
         //bussiness logic
         //store to db
 
+        studentReq.setDeleted(false);
+
         Student studentResp = studentRepository.save(studentReq);
         return studentResp;
     }
 
     public Student getStudent(Long id) {
-        Optional<Student> studentResp = studentRepository.findById(id);
+        Optional<Student> studentResp = studentRepository.findByIdAndDeletedIsFalse(id);
 
         if (studentResp.isPresent()) {
             return studentResp.get();
@@ -44,13 +46,13 @@ public class StudentService {
     }
 
     public List<Student> getAllStudents() {
-        List<Student> studentList = studentRepository.findAll();
+        List<Student> studentList = studentRepository.findByDeletedIsFalse();
 
         return studentList;
     }
 
     public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findById(id);
+        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
 
         if (existingStudent.isEmpty()) {
             return null;
@@ -63,6 +65,7 @@ public class StudentService {
         studentToSave.setSub(studentReq.getSub());
         studentToSave.setEmail(studentReq.getEmail());
         studentToSave.setAge(studentReq.getAge());
+        studentToSave.setDeleted(false);
 
         return studentRepository.save(studentToSave);
     }
@@ -77,5 +80,26 @@ public class StudentService {
         studentRepository.deleteById(id);
 
         return true;
+    }
+
+    public boolean deleteStudentSoftly(Long id) {
+        //1. get the record
+        //2. delete = 1
+        //3. save
+
+        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+
+        if (existingStudent.isEmpty()) {
+            return false;
+        }
+
+        Student studentToSave = existingStudent.get();
+
+        studentToSave.setDeleted(true);
+
+        studentRepository.save(studentToSave);
+
+        return true;
+
     }
 }
