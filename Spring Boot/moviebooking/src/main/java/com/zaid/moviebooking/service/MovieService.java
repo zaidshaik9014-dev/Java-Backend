@@ -8,109 +8,110 @@ import com.zaid.moviebooking.dto.MovieRequestDto;
 import com.zaid.moviebooking.dto.MovieResponseDto;
 import com.zaid.moviebooking.entity.Movie;
 import com.zaid.moviebooking.exception.ResourceNotFoundException;
+import com.zaid.moviebooking.exception.SeatsUnavailableException;
 import com.zaid.moviebooking.repository.MovieRepository;
 
 @Service
 public class MovieService {
 
-    private final MovieRepository movieRepository;
+        private final MovieRepository movieRepository;
 
-    public MovieService(MovieRepository movieRepository) {
-        this.movieRepository = movieRepository;
-    }
+        public MovieService(MovieRepository movieRepository) {
+                this.movieRepository = movieRepository;
+        }
 
-    // Add Movie
-    public MovieResponseDto addMovie(MovieRequestDto dto) {
+        // Add Movie
+        public MovieResponseDto addMovie(MovieRequestDto dto) {
 
-    Movie movie = new Movie();
+                Movie movie = new Movie();
 
-    movie.setTitle(dto.getTitle());
-    movie.setGenre(dto.getGenre());
-    movie.setLanguage(dto.getLanguage());
-    movie.setDurationMinutes(dto.getDurationMinutes());
-    movie.setReleaseDate(dto.getReleaseDate());
-    movie.setDescription(dto.getDescription());
+                movie.setTitle(dto.getTitle());
+                movie.setGenre(dto.getGenre());
+                movie.setLanguage(dto.getLanguage());
+                movie.setDurationMinutes(dto.getDurationMinutes());
+                movie.setReleaseDate(dto.getReleaseDate());
+                movie.setDescription(dto.getDescription());
 
-    movie.setTotalSeats(dto.getTotalSeats());
-    movie.setAvailableSeats(dto.getTotalSeats());
-    movie.setTicketPrice(dto.getTicketPrice());
+                movie.setTotalSeats(dto.getTotalSeats());
+                movie.setAvailableSeats(dto.getTotalSeats());
+                movie.setTicketPrice(dto.getTicketPrice());
 
-    Movie savedMovie = movieRepository.save(movie);
+                Movie savedMovie = movieRepository.save(movie);
 
-    return convertToDto(savedMovie);
-}
+                return convertToDto(savedMovie);
+        }
 
-    // Get All Movies
-    public List<MovieResponseDto> getAllMovies() {
+        // Get All Movies
+        public List<MovieResponseDto> getAllMovies() {
 
-        return movieRepository.findAll()
-                .stream()
-                .map(this::convertToDto)
-                .toList();
-    }
+                return movieRepository.findAll()
+                                .stream()
+                                .map(this::convertToDto)
+                                .toList();
+        }
 
-    // Get Movie By ID
-    public MovieResponseDto getMovieById(Long id) {
+        // Get Movie By ID
+        public MovieResponseDto getMovieById(Long id) {
 
-        Movie movie = movieRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Movie not found with ID: " + id
-                        ));
+                Movie movie = movieRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Movie not found with ID: " + id));
 
-        return convertToDto(movie);
-    }
+                return convertToDto(movie);
+        }
 
-    // Update Movie
-    public MovieResponseDto updateMovie(Long id, MovieRequestDto dto) {
+        // Update Movie
+        public MovieResponseDto updateMovie(Long id, MovieRequestDto dto) {
 
-        Movie movie = movieRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Movie not found with ID: " + id
-                        ));
+                Movie movie = movieRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Movie not found with ID: " + id));
 
-        movie.setTitle(dto.getTitle());
-        movie.setGenre(dto.getGenre());
-        movie.setLanguage(dto.getLanguage());
-        movie.setDurationMinutes(dto.getDurationMinutes());
-        movie.setReleaseDate(dto.getReleaseDate());
-        movie.setDescription(dto.getDescription());
-        movie.setTotalSeats(dto.getTotalSeats());
-movie.setAvailableSeats(dto.getTotalSeats());
-movie.setTicketPrice(dto.getTicketPrice());
+                movie.setTitle(dto.getTitle());
+                movie.setGenre(dto.getGenre());
+                movie.setLanguage(dto.getLanguage());
+                movie.setDurationMinutes(dto.getDurationMinutes());
+                movie.setReleaseDate(dto.getReleaseDate());
+                movie.setDescription(dto.getDescription());
+                int bookedSeats = movie.getTotalSeats() - movie.getAvailableSeats();
 
-        Movie updatedMovie = movieRepository.save(movie);
+                if (dto.getTotalSeats() < bookedSeats) {
+                        throw new SeatsUnavailableException(
+                                        "Total seats cannot be less than booked seats: " + bookedSeats);
+                }
 
-        return convertToDto(updatedMovie);
-    }
+                movie.setTotalSeats(dto.getTotalSeats());
+                movie.setAvailableSeats(dto.getTotalSeats() - bookedSeats);
+                movie.setTicketPrice(dto.getTicketPrice());
 
-    // Delete Movie
-    public void deleteMovie(Long id) {
+                Movie updatedMovie = movieRepository.save(movie);
 
-        Movie movie = movieRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Movie not found with ID: " + id
-                        ));
+                return convertToDto(updatedMovie);
+        }
 
-        movieRepository.delete(movie);
-    }
+        // Delete Movie
+        public void deleteMovie(Long id) {
 
-    // Convert Entity to Response DTO
-    private MovieResponseDto convertToDto(Movie movie) {
+                Movie movie = movieRepository.findById(id)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Movie not found with ID: " + id));
 
-    return new MovieResponseDto(
-            movie.getId(),
-            movie.getTitle(),
-            movie.getGenre(),
-            movie.getLanguage(),
-            movie.getDurationMinutes(),
-            movie.getReleaseDate(),
-            movie.getDescription(),
-            movie.getTotalSeats(),
-            movie.getAvailableSeats(),
-            movie.getTicketPrice()
-    );
-}
+                movieRepository.delete(movie);
+        }
+
+        // Convert Entity to Response DTO
+        private MovieResponseDto convertToDto(Movie movie) {
+
+                return new MovieResponseDto(
+                                movie.getId(),
+                                movie.getTitle(),
+                                movie.getGenre(),
+                                movie.getLanguage(),
+                                movie.getDurationMinutes(),
+                                movie.getReleaseDate(),
+                                movie.getDescription(),
+                                movie.getTotalSeats(),
+                                movie.getAvailableSeats(),
+                                movie.getTicketPrice());
+        }
 }
